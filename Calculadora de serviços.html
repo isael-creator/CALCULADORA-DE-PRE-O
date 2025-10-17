@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planilha Completa de Precificação - Serviços Solares</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #ff6b35;
+            --secondary-color: #667eea;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .tab:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            color: #333;
+            margin: 20px 0 15px 0;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        input, select {
+            padding: 8px 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+        
+        .result-group {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            font-size: 13px;
+        }
+        
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .fixed-value {
+            background-color: #e7f3ff !important;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .editable-value {
+            background-color: #e8f5e9 !important;
+            border: 1px solid #28a745;
+            border-radius: 4px;
+            padding: 6px 8px;
+            width: 100%;
+            font-size: 13px;
+        }
+        
+        .calculated-value {
+            background-color: #fff3cd !important;
+            font-weight: 600;
+            text-align: right;
+        }
+        
+        .formula-info {
+            background: #fff3cd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 13px;
+            color: #856404;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .instructions {
+            background: #e8f5e9;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 13px;
+            color: #2e7d32;
+            border-left: 4px solid var(--success-color);
+        }
+
+        /* Estilos específicos para a aba Seguro */
+        .eletron-section {
+            background: #e7f3ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid var(--secondary-color);
+        }
+        
+        .eletron-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--secondary-color);
+            font-weight: 600;
+        }
+        
+        .parcelamento-info {
+            background: #fff3cd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .highlight {
+            background-color: #fff3cd !important;
+            font-weight: 600;
+        }
+        
+        .section-title {
+            background: linear-gradient(135deg, var(--primary-color), #ff7e5f);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 25px 0 15px 0;
+            font-weight: 600;
+        }
+        
+        .total-row {
+            background: #dee2e6 !important;
+            font-weight: bold;
+        }
+        
+        .subtotal-row {
+            background: #e9ecef !important;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            table {
+                font-size: 11px;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Planilha Completa de Precificação</h1>
+            <p>Serviços Solares - Cálculos Automatizados</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="openTab('acompanhamento')">Acompanhamento</button>
+            <button class="tab" onclick="openTab('seguro')">Seguro Solar</button>
+            <button class="tab" onclick="openTab('servicos')">Serviços</button>
+        </div>
+
+        <!-- ABA 1: ACOMPANHAMENTO -->
+        <div id="acompanhamento" class="tab-content active">
+            <h2>Calculadora de Acompanhamento</h2>
+            
+            <div class="input-group">
+                <label for="economia">Economia do Cliente (R$)</label>
+                <input type="number" id="economia" placeholder="Digite o valor da economia mensal" min="0" step="0.01">
+            </div>
+            
+            <div class="result-group">
+                <div class="result-item">
+                    <span class="result-label">Valor Mensal:</span>
+                    <span class="result-value" id="valorMensal">R$ 0,00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Valor Anual:</span>
+                    <span class="result-value" id="valorAnual">R$ 0,00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Faixa de Economia:</span>
+                    <span class="result-value" id="faixaEconomia">-</span>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>Faixa de Economia</th>
+                        <th>Valor Mensal</th>
+                        <th>Valor Anual</th>
+                    </tr>
+                    <tr>
+                        <td>Até R$ 1.000</td>
+                        <td>R$ 39,90</td>
+                        <td>R$ 478,80</td>
+                    </tr>
+                    <tr>
+                        <td>R$ 1.000 a R$ 2.000</td>
+                        <td>R$ 49,90</td>
+                        <td>R$ 598,80</td>
+                    </tr>
+                    <tr>
+                        <td>R$ 2.000 a R$ 3.000</td>
+                        <td>R$ 59,90</td>
+                        <td>R$ 718,80</td>
+                    </tr>
+                    <tr>
+                        <td>R$ 3.000 a R$ 4.000</td>
+                        <td>R$ 69,90</td>
+                        <td>R$ 838,80</td>
+                    </tr>
+                    <tr>
+                        <td>R$ 4.000 a R$ 5.000</td>
+                        <td>R$ 79,90</td>
+                        <td>R$ 958,80</td>
+                    </tr>
+                    <tr>
+                        <td>R$ 5.000 a R$ 6.000</td>
+                        <td>R$ 100,00</td>
+                        <td>R$ 1.200,00</td>
+                    </tr>
+                    <tr>
+                        <td>R$ 6.000 a R$ 7.000</td>
+                        <td>R$ 110,00</td>
+                        <td>R$ 1.320,00</td>
+                    </tr>
+                    <tr>
+                        <td>Acima de R$ 7.000</td>
+                        <td>Economia ÷ 60</td>
+                        <td>(Economia ÷ 60) × 12</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="instructions">
+                <strong>Como usar:</strong> Digite o valor da economia mensal do cliente e o sistema calculará automaticamente o valor do acompanhamento conforme a tabela acima.
+            </div>
+        </div>
+
+        <!-- ABA 2: SEGURO SOLAR (CORRIGIDA) -->
+        <div id="seguro" class="tab-content">
+            <h2>Calculadora de Seguro Solar</h2>
+            
+            <div class="input-group">
+                <label for="investment">Valor do Investimento (R$)</label>
+                <input type="number" id="investment" placeholder="Digite o valor total do investimento" min="0" step="0.01">
+            </div>
+            
+            <!-- Precificação da Empresa -->
+            <div class="result-group">
+                <h3 style="color: #333; margin-bottom: 15px;">Precificação da Empresa</h3>
+                <div class="result-item">
+                    <span class="result-label">Valor Parcelado:</span>
+                    <span class="result-value" id="valorParcelado">R$ 0,00</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">Valor à Vista:</span>
+                    <span class="result-value" id="valorAvista">R$ 0,00</span>
+                </div>
+            </div>
+            
+            <!-- Valor na Eletron -->
+            <div class="eletron-section">
+                <div class="eletron-header">
+                    <span>⚡</span>
+                    <h3 style="margin: 0; color: var(--secondary-color);">Valor Estimado na Eletron</h3>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">Valor do Seguro:</span>
+                    <span class="result-value" id="valorEletron">R$ 0,00</span>
+                </div>
+                
+                <div class="parcelamento-info">
+                    <strong>Parcelamento Recomendado (Eletron):</strong>
+                    <div id="parcelamentoEletron" style="margin-top: 10px;">
+                        Informe o valor do investimento para calcular o parcelamento
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tabela de Parcelamento Eletron -->
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>Faixa de Investimento</th>
+                        <th>Parcelamento</th>
+                        <th>Valor da Parcela</th>
+                    </tr>
+                    <tr>
+                        <td>Até R$ 29.800</td>
+                        <td>1x</td>
+                        <td id="parcela1x">-</td>
+                    </tr>
+                    <tr>
+                        <td>R$ 28.001 à R$ 41.000</td>
+                        <td>2x</td>
+                        <td id="parcela2x">-</td>
+                    </tr>
+                    <tr>
+                        <td>R$ 41.001 à R$ 59.990</td>
+                        <td>3x</td>
+                        <td id="parcela3x">-</td>
+                    </tr>
+                    <tr>
+                        <td>R$ 59.990 à R$ 74.990</td>
+                        <td>4x</td>
+                        <td id="parcela4x">-</td>
+                    </tr>
+                    <tr>
+                        <td>Acima de R$ 75.000</td>
+                        <td>5x</td>
+                        <td id="parcela5x">-</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="instructions">
+                <strong>💡 Informações Importantes:</strong>
+                <ul style="margin: 10px 0 0 20px;">
+                    <li>O valor na Eletron é <strong>estimado</strong> e representa o custo que a empresa terá</li>
+                    <li>O parcelamento para o cliente fica a critério da empresa</li>
+                    <li>Recomenda-se seguir valores próximos ao da Eletron</li>
+                    <li>Fórmula Eletron: Investimento × 0,008</li>
+                    <li>Fórmula Empresa Parcelado: Investimento × 0,016</li>
+                    <li>Fórmula Empresa à Vista: Investimento × 0,014</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ABA 3: SERVIÇOS (FIEL À PLANILHA ORIGINAL) -->
+        <div id="servicos" class="tab-content">
+            <h2>Precificação de Serviços - Manutenção Solar</h2>
+
+            <!-- MÃO DE OBRA -->
+            <div class="section-title">MÃO DE OBRA</div>
+            
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Valor</th>
+                        <th>Encargos/Benefícios</th>
+                        <th>Dias</th>
+                        <th>Valor Dia</th>
+                        <th>Total</th>
+                    </tr>
+                    
+                    <!-- Mão de Obra Terceirizada -->
+                    <tr>
+                        <td colspan="6" style="background: #f8f9fa; font-weight: bold;">Mão de Obra Terceirizada</td>
+                    </tr>
+                    <tr>
+                        <td>Eletricista</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><input type="number" id="diasEletricistaTerc" value="0" min="0" step="0.25" class="editable-value"></td>
+                        <td class="fixed-value">R$ 120,00</td>
+                        <td class="calculated-value" id="totalEletricistaTerc">R$ 0,00</td>
+                    </tr>
+                    <tr>
+                        <td>Ajudante</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><input type="number" id="diasAjudanteTerc" value="0" min="0" step="0.25" class="editable-value"></td>
+                        <td class="fixed-value">R$ 120,00</td>
+                        <td class="calculated-value" id="totalAjudanteTerc">R$ 0,00</td>
+                    </tr>
+                    <tr class="subtotal-row">
+                        <td colspan="5"><strong>Subtotal Mão de Obra Terceirizada</strong></td>
+                        <td class="calculated-value" id="subtotalTerceirizada"><strong>R$ 0,00</strong></td>
+                    </tr>
+                    
+                    <!-- Mão de Obra Própria -->
+                    <tr>
+                        <td colspan="6" style="background: #f8f9fa; font-weight: bold;">Mão de Obra Própria</td>
+                    </tr>
+                    <tr>
+                        <td>Eletricista</td>
+                        <td><input type="number" id="salarioEletricista" value="2200" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="encargosEletricista" value="0.7" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="diasEletricistaProp" value="0.25" min="0" step="0.25" class="editable-value"></td>
+                        <td class="calculated-value" id="valorDiaEletricista">R$ 145,45</td>
+                        <td class="calculated-value" id="totalEletricistaProp">R$ 36,36</td>
+                    </tr>
+                    <tr>
+                        <td>Ajudante Eletricista</td>
+                        <td><input type="number" id="salarioAjudante" value="1800" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="encargosAjudante" value="0.7" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="diasAjudanteProp" value="0.25" min="0" step="0.25" class="editable-value"></td>
+                        <td class="calculated-value" id="valorDiaAjudante">R$ 119,05</td>
+                        <td class="calculated-value" id="totalAjudanteProp">R$ 29,76</td>
+                    </tr>
+                    <tr class="subtotal-row">
+                        <td colspan="5"><strong>Subtotal Mão de Obra Própria</strong></td>
+                        <td class="calculated-value" id="subtotalPropria"><strong>R$ 66,12</strong></td>
+                    </tr>
+                    
+                    <tr class="total-row">
+                        <td colspan="5"><strong>TOTAL MÃO DE OBRA</strong></td>
+                        <td class="calculated-value" id="totalMaoObra"><strong>R$ 66,12</strong></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- LOGÍSTICA -->
+            <div class="section-title">LOGÍSTICA</div>
+            
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>Item</th>
+                        <th>Detalhes</th>
+                        <th>Valor</th>
+                        <th>Quantidade</th>
+                        <th>Total</th>
+                    </tr>
+                    
+                    <tr>
+                        <td>Veículo</td>
+                        <td>Preço Mensal</td>
+                        <td><input type="number" id="precoVeiculo" value="2200" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="diasVeiculo" value="0.25" min="0" step="0.25" class="editable-value"> dias</td>
+                        <td class="calculated-value" id="totalVeiculo">R$ 25,00</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>Combustível</td>
+                        <td>Gasolina (Km/L)</td>
+                        <td><input type="number" id="precoGasolina" value="6" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="kmRodado" value="50" min="0" step="1" class="editable-value"> km</td>
+                        <td class="calculated-value" id="totalCombustivel">R$ 30,00</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>Alimentação</td>
+                        <td>Almoço</td>
+                        <td><input type="number" id="valorAlimentacao" value="25" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="pessoasAlimentacao" value="2" min="0" step="1" class="editable-value"> pessoas</td>
+                        <td class="calculated-value" id="totalAlimentacao">R$ 50,00</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>Hospedagem</td>
+                        <td>Hotel</td>
+                        <td><input type="number" id="valorHotel" value="75" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="diasHotel" value="0" min="0" step="1" class="editable-value"> dias</td>
+                        <td class="calculated-value" id="totalHotel">R$ 0,00</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>Pedágio</td>
+                        <td>-</td>
+                        <td><input type="number" id="valorPedagio" value="0" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="qtdPedagio" value="0" min="0" step="1" class="editable-value"></td>
+                        <td class="calculated-value" id="totalPedagio">R$ 0,00</td>
+                    </tr>
+                    
+                    <tr class="total-row">
+                        <td colspan="4"><strong>TOTAL LOGÍSTICA</strong></td>
+                        <td class="calculated-value" id="totalLogistica"><strong>R$ 105,00</strong></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- DEMAIS ITENS -->
+            <div class="section-title">DEMAIS ITENS</div>
+            
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>Insumos Diversos</th>
+                        <th>Taxa de Cartão de Crédito</th>
+                        <th>Margem de Contribuição</th>
+                        <th>Impostos</th>
+                        <th>Risco Retorno</th>
+                        <th>Lucro Desejado</th>
+                    </tr>
+                    <tr>
+                        <td><input type="number" id="insumosDiversos" value="70" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="taxaCartao" value="0.025" min="0" step="0.001" class="editable-value"></td>
+                        <td><input type="number" id="margemContribuicao" value="0.1" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="impostos" value="0.15" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="risco" value="0.05" min="0" step="0.01" class="editable-value"></td>
+                        <td><input type="number" id="lucroDesejado" value="0.15" min="0" step="0.01" class="editable-value"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- PRECIFICAÇÃO FINAL -->
+            <div class="section-title">PRECIFICAÇÃO FINAL</div>
+            
+            <div class="table-container">
+                <table>
+                    <tr>
+                        <th>Item</th>
+                        <th>Fórmula</th>
+                        <th>Valor</th>
+                        <th>Percentual</th>
+                    </tr>
+                    
+                    <tr>
+                        <td>Custos Fixos</td>
+                        <td>=SOMA(I6:I8)</td>
+                        <td class="calculated-value" id="custosFixos">R$ 241,12</td>
+                        <td>-</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>Mão de Obra</td>
+                        <td>=F12+F21</td>
+                        <td class="calculated-value" id="maoObraPrec">R$ 66,12</td>
+                        <td class="calculated-value" id="percMaoObra">0%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>Logística</td>
+                        <td>=F35</td>
+                        <td class="calculated-value" id="logisticaPrec">R$ 105,00</td>
+                        <td class="calculated-value" id="percLogistica">0%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>Insumos Diversos</td>
+                        <td>=A39</td>
+                        <td class="calculated-value" id="insumosPrec">R$ 70,00</td>
+                        <td class="calculated-value" id="percInsumos">0%</td>
+                    </tr>
+                    
+                    <tr>
+                        <td>Custos Variáveis</td>
+                        <td>=SOMA(B39:F39)*I11</td>
+                        <td class="calculated-value" id="custosVariaveis">R$ 0,00</td>
+                        <td>-</td>
+                    </tr>
+                    
+                    <tr class="total-row">
+                        <td><strong>Custo Total</strong></td>
+                        <td>=SOMA(I5,B42:E42)</td>
+                        <td class="calculated-value" id="custoTotal"><strong>R$ 482,24</strong></td>
+                        <td>-</td>
+                    </tr>
+                    
+                    <tr>
+                        <td><strong>Preço de Venda</strong></td>
+                        <td>=((100/(100-(100*(SOMA(B39:F39)))))*I5)</td>
+                        <td class="calculated-value" id="precoVenda"><strong>R$ 1.205,60</strong></td>
+                        <td>-</td>
+                    </tr>
+                    
+                    <tr style="background: #d4edda;">
+                        <td><strong>Preço Final Fixado / Markup</strong></td>
+                        <td>=120</td>
+                        <td class="calculated-value" id="precoFinal"><strong>R$ 1.205,60</strong></td>
+                        <td class="calculated-value" id="markup"><strong>2,50</strong></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="instructions">
+                <strong>💡 Todas as células são editáveis conforme a planilha original:</strong>
+                <ul style="margin: 10px 0 0 20px;">
+                    <li><strong>Campos verdes</strong>: Valores editáveis (salários, dias, quantidades)</li>
+                    <li><strong>Campos azuis</strong>: Valores fixos ou fórmulas</li>
+                    <li><strong>Campos amarelos</strong>: Resultados calculados automaticamente</li>
+                    <li>Todos os cálculos são atualizados em tempo real</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sistema de Abas
+        function openTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const tabButtons = document.querySelectorAll('.tab');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabButtons.forEach(button => button.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // ABA 1: ACOMPANHAMENTO
+        document.getElementById('economia').addEventListener('input', function() {
+            const economia = parseFloat(this.value) || 0;
+            let valorMensal = 0;
+            let faixa = "";
+            
+            if (economia <= 1000) {
+                valorMensal = 39.90;
+                faixa = "Até R$ 1.000";
+            } else if (economia <= 2000) {
+                valorMensal = 49.90;
+                faixa = "R$ 1.000 a R$ 2.000";
+            } else if (economia <= 3000) {
+                valorMensal = 59.90;
+                faixa = "R$ 2.000 a R$ 3.000";
+            } else if (economia <= 4000) {
+                valorMensal = 69.90;
+                faixa = "R$ 3.000 a R$ 4.000";
+            } else if (economia <= 5000) {
+                valorMensal = 79.90;
+                faixa = "R$ 4.000 a R$ 5.000";
+            } else if (economia <= 6000) {
+                valorMensal = 100.00;
+                faixa = "R$ 5.000 a R$ 6.000";
+            } else if (economia <= 7000) {
+                valorMensal = 110.00;
+                faixa = "R$ 6.000 a R$ 7.000";
+            } else {
+                valorMensal = economia / 60;
+                faixa = "Acima de R$ 7.000";
+            }
+            
+            document.getElementById('valorMensal').textContent = formatCurrency(valorMensal);
+            document.getElementById('valorAnual').textContent = formatCurrency(valorMensal * 12);
+            document.getElementById('faixaEconomia').textContent = faixa;
+        });
+
+        // ABA 2: SEGURO SOLAR
+        document.getElementById('investment').addEventListener('input', calcularSeguro);
+
+        function calcularSeguro() {
+            const investmentValue = parseFloat(document.getElementById('investment').value) || 0;
+            
+            // Precificação da Empresa
+            const valorParcelado = investmentValue * 0.016;
+            const valorAvista = investmentValue * 0.014;
+            
+            document.getElementById('valorParcelado').textContent = formatCurrency(valorParcelado);
+            document.getElementById('valorAvista').textContent = formatCurrency(valorAvista);
+            
+            // Valor na Eletron
+            const valorEletron = investmentValue * 0.008;
+            document.getElementById('valorEletron').textContent = formatCurrency(valorEletron);
+            
+            // Calcular parcelamento Eletron
+            let numParcelas = 1;
+            let faixa = "";
+            
+            if (investmentValue <= 29800) {
+                numParcelas = 1;
+                faixa = "Até R$ 29.800";
+            } else if (investmentValue <= 41000) {
+                numParcelas = 2;
+                faixa = "R$ 28.001 à R$ 41.000";
+            } else if (investmentValue <= 59990) {
+                numParcelas = 3;
+                faixa = "R$ 41.001 à R$ 59.990";
+            } else if (investmentValue <= 74990) {
+                numParcelas = 4;
+                faixa = "R$ 59.990 à R$ 74.990";
+            } else {
+                numParcelas = 5;
+                faixa = "Acima de R$ 75.000";
+            }
+            
+            const parcelaEletron = valorEletron / numParcelas;
+            
+            // Atualizar informações de parcelamento
+            document.getElementById('parcelamentoEletron').innerHTML = `
+                <strong>${numParcelas}x</strong> de <strong>${formatCurrency(parcelaEletron)}</strong><br>
+                <small>Faixa: ${faixa}</small>
+            `;
+            
+            // Atualizar tabela de parcelamento
+            document.getElementById('parcela1x').textContent = investmentValue <= 29800 ? formatCurrency(valorEletron) : "-";
+            document.getElementById('parcela2x').textContent = (investmentValue > 28000 && investmentValue <= 41000) ? formatCurrency(valorEletron / 2) : "-";
+            document.getElementById('parcela3x').textContent = (investmentValue > 41000 && investmentValue <= 59990) ? formatCurrency(valorEletron / 3) : "-";
+            document.getElementById('parcela4x').textContent = (investmentValue > 59990 && investmentValue <= 74990) ? formatCurrency(valorEletron / 4) : "-";
+            document.getElementById('parcela5x').textContent = investmentValue > 75000 ? formatCurrency(valorEletron / 5) : "-";
+            
+            // Destacar linha atual na tabela
+            const linhas = document.querySelectorAll('#seguro table tr');
+            linhas.forEach(linha => linha.classList.remove('highlight'));
+            
+            if (investmentValue > 0) {
+                if (investmentValue <= 29800) {
+                    document.querySelector('#seguro table tr:nth-child(2)').classList.add('highlight');
+                } else if (investmentValue <= 41000) {
+                    document.querySelector('#seguro table tr:nth-child(3)').classList.add('highlight');
+                } else if (investmentValue <= 59990) {
+                    document.querySelector('#seguro table tr:nth-child(4)').classList.add('highlight');
+                } else if (investmentValue <= 74990) {
+                    document.querySelector('#seguro table tr:nth-child(5)').classList.add('highlight');
+                } else {
+                    document.querySelector('#seguro table tr:nth-child(6)').classList.add('highlight');
+                }
+            }
+        }
+
+        // ABA 3: SERVIÇOS - Cálculos completos baseados na planilha original
+        function calcularServicos() {
+            // ========== MÃO DE OBRA ==========
+            
+            // Mão de Obra Terceirizada
+            const diasEletricistaTerc = parseFloat(document.getElementById('diasEletricistaTerc').value) || 0;
+            const diasAjudanteTerc = parseFloat(document.getElementById('diasAjudanteTerc').value) || 0;
+            
+            const totalEletricistaTerc = diasEletricistaTerc * 120;
+            const totalAjudanteTerc = diasAjudanteTerc * 120;
+            const subtotalTerceirizada = totalEletricistaTerc + totalAjudanteTerc;
+            
+            // Mão de Obra Própria
+            const salarioEletricista = parseFloat(document.getElementById('salarioEletricista').value) || 0;
+            const encargosEletricista = parseFloat(document.getElementById('encargosEletricista').value) || 0;
+            const diasEletricistaProp = parseFloat(document.getElementById('diasEletricistaProp').value) || 0;
+            
+            const salarioAjudante = parseFloat(document.getElementById('salarioAjudante').value) || 0;
+            const encargosAjudante = parseFloat(document.getElementById('encargosAjudante').value) || 0;
+            const diasAjudanteProp = parseFloat(document.getElementById('diasAjudanteProp').value) || 0;
+            
+            // Cálculo do valor por dia (salário × (1 + encargos) ÷ 22)
+            const valorDiaEletricista = (salarioEletricista * (1 + encargosEletricista)) / 22;
+            const valorDiaAjudante = (salarioAjudante * (1 + encargosAjudante)) / 22;
+            
+            const totalEletricistaProp = valorDiaEletricista * diasEletricistaProp;
+            const totalAjudanteProp = valorDiaAjudante * diasAjudanteProp;
+            const subtotalPropria = totalEletricistaProp + totalAjudanteProp;
+            
+            const totalMaoObra = subtotalTerceirizada + subtotalPropria;
+            
+            // ========== LOGÍSTICA ==========
+            
+            const precoVeiculo = parseFloat(document.getElementById('precoVeiculo').value) || 0;
+            const diasVeiculo = parseFloat(document.getElementById('diasVeiculo').value) || 0;
+            const totalVeiculo = (precoVeiculo / 22) * diasVeiculo;
+            
+            const precoGasolina = parseFloat(document.getElementById('precoGasolina').value) || 0;
+            const kmRodado = parseFloat(document.getElementById('kmRodado').value) || 0;
+            const totalCombustivel = (kmRodado / 10) * precoGasolina; // 10 km/l
+            
+            const valorAlimentacao = parseFloat(document.getElementById('valorAlimentacao').value) || 0;
+            const pessoasAlimentacao = parseFloat(document.getElementById('pessoasAlimentacao').value) || 0;
+            const diasAlimentacao = 1; // Fixo conforme planilha
+            const totalAlimentacao = valorAlimentacao * pessoasAlimentacao * diasAlimentacao;
+            
+            const valorHotel = parseFloat(document.getElementById('valorHotel').value) || 0;
+            const diasHotel = parseFloat(document.getElementById('diasHotel').value) || 0;
+            const pessoasHotel = 2; // Fixo conforme planilha
+            const totalHotel = valorHotel * diasHotel * pessoasHotel;
+            
+            const valorPedagio = parseFloat(document.getElementById('valorPedagio').value) || 0;
+            const qtdPedagio = parseFloat(document.getElementById('qtdPedagio').value) || 0;
+            const totalPedagio = valorPedagio * qtdPedagio;
+            
+            const totalLogistica = totalVeiculo + totalCombustivel + totalAlimentacao + totalHotel + totalPedagio;
+            
+            // ========== DEMAIS ITENS ==========
+            
+            const insumosDiversos = parseFloat(document.getElementById('insumosDiversos').value) || 0;
+            const taxaCartao = parseFloat(document.getElementById('taxaCartao').value) || 0;
+            const margemContribuicao = parseFloat(document.getElementById('margemContribuicao').value) || 0;
+            const impostos = parseFloat(document.getElementById('impostos').value) || 0;
+            const risco = parseFloat(document.getElementById('risco').value) || 0;
+            const lucroDesejado = parseFloat(document.getElementById('lucroDesejado').value) || 0;
+            
+            // ========== PRECIFICAÇÃO FINAL ==========
+            
+            // Custos Fixos (I5) = Soma(I6:I8)
+            const custosFixos = totalMaoObra + totalLogistica + insumosDiversos;
+            
+            // Custo Total (I12) = Soma(I5, B42:E42)
+            const custoTotal = custosFixos;
+            
+            // Preço de Venda (I13) = ((100/(100-(100*(SOMA(B39:F39)))))*I5
+            const somaPercentuais = taxaCartao + margemContribuicao + impostos + risco + lucroDesejado;
+            const precoVenda = ((100 / (100 - (100 * somaPercentuais))) * custoTotal);
+            
+            // Preço Final Fixado / Markup = 120
+            const precoFinal = precoVenda;
+            const markup = precoFinal / custoTotal;
+            
+            // ========== ATUALIZAR INTERFACE ==========
+            
+            // Mão de Obra
+            document.getElementById('totalEletricistaTerc').textContent = formatCurrency(totalEletricistaTerc);
+            document.getElementById('totalAjudanteTerc').textContent = formatCurrency(totalAjudanteTerc);
+            document.getElementById('subtotalTerceirizada').textContent = formatCurrency(subtotalTerceirizada);
+            
+            document.getElementById('valorDiaEletricista').textContent = formatCurrency(valorDiaEletricista);
+            document.getElementById('valorDiaAjudante').textContent = formatCurrency(valorDiaAjudante);
+            document.getElementById('totalEletricistaProp').textContent = formatCurrency(totalEletricistaProp);
+            document.getElementById('totalAjudanteProp').textContent = formatCurrency(totalAjudanteProp);
+            document.getElementById('subtotalPropria').textContent = formatCurrency(subtotalPropria);
+            document.getElementById('totalMaoObra').textContent = formatCurrency(totalMaoObra);
+            
+            // Logística
+            document.getElementById('totalVeiculo').textContent = formatCurrency(totalVeiculo);
+            document.getElementById('totalCombustivel').textContent = formatCurrency(totalCombustivel);
+            document.getElementById('totalAlimentacao').textContent = formatCurrency(totalAlimentacao);
+            document.getElementById('totalHotel').textContent = formatCurrency(totalHotel);
+            document.getElementById('totalPedagio').textContent = formatCurrency(totalPedagio);
+            document.getElementById('totalLogistica').textContent = formatCurrency(totalLogistica);
+            
+            // Precificação Final
+            document.getElementById('custosFixos').textContent = formatCurrency(custosFixos);
+            document.getElementById('maoObraPrec').textContent = formatCurrency(totalMaoObra);
+            document.getElementById('logisticaPrec').textContent = formatCurrency(totalLogistica);
+            document.getElementById('insumosPrec').textContent = formatCurrency(insumosDiversos);
+            
+            const percMaoObra = (totalMaoObra / custoTotal) * 100;
+            const percLogistica = (totalLogistica / custoTotal) * 100;
+            const percInsumos = (insumosDiversos / custoTotal) * 100;
+            
+            document.getElementById('percMaoObra').textContent = percMaoObra.toFixed(1) + '%';
+            document.getElementById('percLogistica').textContent = percLogistica.toFixed(1) + '%';
+            document.getElementById('percInsumos').textContent = percInsumos.toFixed(1) + '%';
+            
+            document.getElementById('custoTotal').textContent = formatCurrency(custoTotal);
+            document.getElementById('precoVenda').textContent = formatCurrency(precoVenda);
+            document.getElementById('precoFinal').textContent = formatCurrency(precoFinal);
+            document.getElementById('markup').textContent = markup.toFixed(2);
+        }
+
+        // Adicionar event listeners para todos os campos editáveis da aba Serviços
+        const camposServicos = document.querySelectorAll('#servicos input');
+        camposServicos.forEach(campo => {
+            campo.addEventListener('input', calcularServicos);
+        });
+
+        // Função auxiliar para formatar moeda
+        function formatCurrency(value) {
+            return 'R$ ' + value.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        // Inicializar cálculos
+        calcularServicos();
+        calcularSeguro();
+    </script>
+</body>
+</html>
